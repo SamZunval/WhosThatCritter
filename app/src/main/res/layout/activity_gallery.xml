@@ -160,7 +160,7 @@
             android:layout_height="wrap_content"
             android:layout_weight="1"
             android:text="Previous"
-            android:enabled="false" />
+            android:onClick="onPrevious" />
 
         <Button
             android:id="@+id/btnNext"
@@ -168,7 +168,8 @@
             android:layout_height="wrap_content"
             android:layout_weight="1"
             android:layout_marginStart="12dp"
-            android:text="Next" />
+            android:text="Next"
+            android:onClick="onNext"/>
 
     </LinearLayout>
 

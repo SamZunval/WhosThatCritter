@@ -6,24 +6,30 @@ import android.graphics.Matrix
 import android.os.Bundle
 import android.util.Base64
 import android.util.Log
+import android.view.View
+import android.widget.ImageView
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.lifecycle.ViewModelProvider
 import com.example.whosthatcritter.databinding.ActivityGalleryBinding
+import com.example.whosthatcritter.model.CritterModel
 import com.example.whosthatcritter.viewmodel.CritterViewModel
 class GalleryActivity : AppCompatActivity() {
     private lateinit var binding: ActivityGalleryBinding
     private lateinit var viewModel: CritterViewModel
-
+    private var pageNum = 0
+    private lateinit var crittersList: List<CritterModel>
+    private lateinit var imageViews : List<ImageView>
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         binding = ActivityGalleryBinding.inflate(layoutInflater)
         setContentView(binding.root)
-        val imageViews = listOf(
+
+        imageViews = listOf(
             binding.imgAnimal1,
             binding.imgAnimal2,
             binding.imgAnimal3,
@@ -48,32 +54,15 @@ class GalleryActivity : AppCompatActivity() {
 
         viewModel = ViewModelProvider(this)[CritterViewModel::class.java]
 
-        viewModel.loadCritters()
 
         viewModel.allCritters.observe(this) { critters ->
 
-            val crittersList = critters
-            var counter = 0
-            for (critter in crittersList) {
-                Log.d("GalleryActivity", "Animal: ${critter.animalName}")
-                Log.d("GalleryActivity", "Confidence: ${critter.confidence}")
+            crittersList = critters
+            displayCritters()
 
-                //Check to make sure it only does 9
-                if (counter < imageViews.size) {
-
-                    imageViews[counter].setImageBitmap(rotateBitmap(decodeImage(critter.imageUri), 90.0f))
-
-                    counter++
-                }
-            }
-            if (crittersList.size > imageViews.size) {
-                binding.btnNext.isEnabled = true
-            } else {
-                binding.btnNext.isEnabled = false
-            }
         }
+        viewModel.loadCritters()
     }
-
 
     fun rotateBitmap(source: Bitmap, angle: Float): Bitmap? {
         val matrix: Matrix = Matrix()
@@ -83,10 +72,56 @@ class GalleryActivity : AppCompatActivity() {
         )
     }
 
+    fun displayCritters() {
+
+        for (i in imageViews)
+        {
+            i.setImageBitmap(null);
+        }
+        val startIndex = pageNum * imageViews.size // Gets the 9 items we want based on page number
+        var index = startIndex
+
+        while (index < startIndex + 9 && index < crittersList.size) {
+
+            val critter = crittersList[index]
+
+            Log.d("GalleryActivity", "Animal: ${critter.animalName}")
+            Log.d("GalleryActivity", "Confidence: ${critter.confidence}")
+
+            val bitmap = decodeImage(critter.imageUri)
+
+            imageViews[index - startIndex].setImageBitmap(
+                rotateBitmap(bitmap, 90.0f)
+            )
+
+            index++
+        }
+
+        binding.btnNext.isEnabled = index < crittersList.size
+        binding.btnPrevious.isEnabled = startIndex != 0
+    }
+
     private fun decodeImage(imageString: String): Bitmap {
 
         val imageBytes = Base64.decode(imageString, Base64.DEFAULT)
 
-        return BitmapFactory.decodeByteArray(imageBytes,0, imageBytes.size)
+        return BitmapFactory.decodeByteArray(imageBytes, 0, imageBytes.size)
     }
+
+    fun onNext(view: View) {
+        if ((pageNum + 1) * imageViews.size < crittersList.size) {
+            pageNum++
+            Log.d("GalleryActivity", "Page number: $pageNum")
+            displayCritters()
+        }
+    }
+
+    fun onPrevious(view: View) {
+        if ((pageNum -1 ) * imageViews.size < crittersList.size) {
+            pageNum--
+            Log.d("GalleryActivity", "Page number: $pageNum")
+            displayCritters()
+        }
+    }
+
 }
