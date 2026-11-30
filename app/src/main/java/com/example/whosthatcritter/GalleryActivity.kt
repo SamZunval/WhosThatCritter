@@ -2,6 +2,7 @@ package com.example.whosthatcritter
 
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
+import android.graphics.Matrix
 import android.os.Bundle
 import android.util.Base64
 import android.util.Log
@@ -59,7 +60,8 @@ class GalleryActivity : AppCompatActivity() {
 
                 //Check to make sure it only does 9
                 if (counter < imageViews.size) {
-                    imageViews[counter].setImageBitmap(decodeImage(critter.imageUri))
+
+                    imageViews[counter].setImageBitmap(rotateBitmap(decodeImage(critter.imageUri), 90.0f))
 
                     counter++
                 }
@@ -71,6 +73,16 @@ class GalleryActivity : AppCompatActivity() {
             }
         }
     }
+
+
+    fun rotateBitmap(source: Bitmap, angle: Float): Bitmap? {
+        val matrix: Matrix = Matrix()
+        matrix.postRotate(angle)
+        return Bitmap.createBitmap(
+            source, 0, 0, source.getWidth(), source.getHeight(), matrix, true
+        )
+    }
+
     private fun decodeImage(imageString: String): Bitmap {
 
         val imageBytes = Base64.decode(imageString, Base64.DEFAULT)
