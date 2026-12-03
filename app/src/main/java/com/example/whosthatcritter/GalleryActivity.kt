@@ -60,6 +60,8 @@ class GalleryActivity : AppCompatActivity() {
         viewModel.allCritters.observe(this) { critters ->
 
             crittersList = critters
+            binding.picturesSaved = critters.size
+            binding.animalsIdentified = critters.map {it.animalName.trim().lowercase()}.distinct().size
             displayCritters()
 
         }
@@ -152,7 +154,7 @@ class GalleryActivity : AppCompatActivity() {
         val bitmap = decodeImage(critter.imageUri)
 
         imgCritter.setImageBitmap(rotateBitmap(bitmap, 90.0f))
-        txtConfidence.text = "Confidence: ${critter.confidence}"
+        txtConfidence.text = "Confidence: ${critter.confidence}\nRarity: ${getRarity(critter.animalName)}"
         txtAnimalname.text = critter.animalName
 
         AlertDialog.Builder(this)
@@ -166,6 +168,26 @@ class GalleryActivity : AppCompatActivity() {
 
     fun deleteCritter(critter: CritterModel) {
         viewModel.delete(critter.id)
+    }
+
+    private fun getRarity(animalName: String): String {
+        return when (animalName.trim().lowercase()) {
+            "dog", "cat", "bird", "pet", "farm",
+            "person", "baby", "herd" -> "Common"
+
+            "bear", "cattle", "horse", "duck", "bull",
+            "insect", "butterfly", "gerbil", "seal",
+            "larva", "fishing", "reef", "swamp",
+            "rodeo", "shell" -> "Uncommon"
+
+            "penguin", "crocodile", "turtle",
+            "shetland sheepdog", "dalmatian",
+            "cairn terrier", "sphynx", "basset hound",
+            "ragdoll", "pixie-bob", "pomacentridae",
+            "dinosaur", "dragon" -> "Rare"
+
+            else -> "Unknown"
+        }
     }
 
 }

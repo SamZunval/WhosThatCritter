@@ -40,7 +40,8 @@
         <activity
             android:name=".GalleryActivity"
             android:exported="false"
-            android:windowSoftInputMode="adjustResize" />
+            android:windowSoftInputMode="adjustResize"
+            android:screenOrientation="portrait"/>
 
     </application>
 
